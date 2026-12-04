@@ -55,6 +55,10 @@ four minutes is not stuck. Host platforms only: wasmtime needs mmap and cannot c
 - **Contextual projection.** `Identity::project_at(context)` obtains fresh OS randomness for
   each call and returns public context-bound material without exposing the identity's master
   secret.
+- **Ownership proof.** `Identity::project_and_prove_at(context)` returns a projection and a
+  zero-knowledge proof of ownership for it, as `aethel-plp-1` bytes, and
+  `verify_projection_proof()` checks them from bytes alone. See
+  [Proving ownership of a projection](#proving-ownership-of-a-projection).
 - **HTSS recovery.** `Identity::split_for_recovery(sealing_key)` creates authenticated,
   recovery-sensitive 3-of-5 shares over the canonical sealed identity representation, and
   `Identity::recover_from_shares(shares, expected_root, sealing_key)` restores it.
@@ -224,6 +228,39 @@ Run the complete worked example with:
 ```bash
 cargo run --example projection
 ```
+
+### Proving ownership of a projection
+
+```rust
+let proven = identity.project_and_prove_at(b"login-challenge-7")?;
+// Send the two byte strings. The verifier supplies the context it expects.
+let ok = verify_projection_proof(
+    proven.projection_bytes(),
+    proven.proof_bytes(),
+    b"login-challenge-7",
+)?;
+assert!(ok);
+```
+
+The projection and its proof come out of one call and one value of randomness, and are held
+together in a `ProvenProjection`. That is on purpose: the proof is computed against the matrix
+the projection's salt selects, so it verifies only for that projection. Another identity's
+projection, or a fresh projection of the same identity at the same context, does not verify
+against it. `Verifier::verify_projection_proof` is the same check for a long-lived verifier.
+
+What a `true` says: the prover knew the PLP secret behind this projection, and the projection
+was made for the context the verifier named. What it does not say: who the prover is, that the
+projection belongs to any particular ML-DSA public key, or that the identity is trusted or
+authorised for anything. A proof can be replayed, so a verifier that needs freshness should put
+a fresh challenge into the context it demands.
+
+**Contexts are 32 bytes.** aethel-core 0.7.x pads or truncates a context to 32 bytes (the K6
+limitation in aethel-core's `SECURITY.md`), so two contexts that agree in their first 32 bytes
+are the same context. Hash a long context to 32 bytes, on both sides, before using it.
+
+This crate compares nothing itself: it passes bytes to the component and returns its answer. The
+timing statement below covers the comparisons the component makes; PLP proving has not been
+timing-tested.
 
 ### What you are trusting
 

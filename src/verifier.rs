@@ -91,6 +91,24 @@ impl Verifier {
         Ok(verified)
     }
 
+    /// Verify an ownership proof against a projection, for a context.
+    ///
+    /// Same contract as the free function [`crate::verify_projection_proof`]:
+    /// `Ok(false)` for a well-formed pair that does not verify for this
+    /// context, and an error only for bytes that cannot be decoded.
+    pub fn verify_projection_proof(
+        &self,
+        projection: &[u8],
+        proof: &[u8],
+        context: &[u8],
+    ) -> Result<bool, Error> {
+        let (mut store, bindings) = self.runtime.instantiate()?;
+        let verified = bindings
+            .aethel_core_identity()
+            .call_plp_verify_bytes(&mut store, projection, proof, context)??;
+        Ok(verified)
+    }
+
     /// Verify a presentation. Requires the `experimental-credentials` feature,
     /// which is off by default: see the crate docs for why.
     ///
