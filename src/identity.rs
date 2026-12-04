@@ -98,9 +98,7 @@ impl Projection {
 
     /// The component's own representation, for passing back across the
     /// boundary. Crate-internal: this type is not nameable by a consumer.
-    /// Only the credential path uses it today, so it is unused in a default
-    /// build; PLP proof verification (COR-4) is expected to use it too.
-    #[cfg_attr(not(feature = "experimental-credentials"), allow(dead_code))]
+    /// Used by the credential path and by the ownership-proof encoder.
     pub(crate) fn as_component(&self) -> &EphemeralProjection {
         &self.inner
     }
@@ -142,6 +140,89 @@ impl core::fmt::Debug for Projection {
             .field("tau", &self.tau())
             .field("salt", &self.salt())
             .field("public_b_coefficients", &self.public_b().len())
+            .finish()
+    }
+}
+
+/// A projection together with the ownership proof made for it.
+///
+/// Returned by [`Identity::project_and_prove_at`]. The two are produced in one
+/// call from one value of projection randomness, and this type is the only way
+/// to hold the pair: its fields are private, there is no constructor, and the
+/// proof bytes are reachable only alongside the projection bytes they were made
+/// for. That is deliberate. A proof is computed against the projection's context
+/// matrix `A`, which is derived from the context and a per-projection salt, so a
+/// proof made for one projection does not verify against another, even another
+/// of the same identity at the same context. Keeping the pair in one value means
+/// a caller cannot pick up the wrong proof by accident.
+///
+/// # What a verifying proof means
+///
+/// It is the component's answer to "does this proof verify against this
+/// projection, and was the projection made for this context". A `true` says the
+/// prover knew the PLP secret behind the projection's public vector. It does not
+/// say who the prover is, it does not bind the projection to an ML-DSA public
+/// key, and it does not say the identity is trusted or authorised for anything:
+/// that is the application's decision. It carries no freshness either. A proof
+/// is a value that can be replayed, so a verifier that needs "now" should put a
+/// fresh challenge into the context it demands.
+///
+/// # Contexts
+///
+/// aethel-core 0.7.x pads or truncates a context to 32 bytes (the K6 limitation
+/// in aethel-core's `SECURITY.md`). Two contexts that agree in their first 32
+/// bytes are therefore the same context to the component, and a proof made for
+/// one verifies for the other. Hash a long context to 32 bytes before passing
+/// it, on both sides.
+///
+/// ```
+/// use aethel_sdk::{verify_projection_proof, Identity};
+///
+/// # fn main() -> Result<(), Box<dyn std::error::Error>> {
+/// let mut identity = Identity::generate()?;
+/// let proven = identity.project_and_prove_at(b"login-challenge-7")?;
+///
+/// // Send these two byte strings; the verifier needs nothing else but the
+/// // context it expects.
+/// let (projection, proof) = (proven.projection_bytes(), proven.proof_bytes());
+/// assert!(verify_projection_proof(projection, proof, b"login-challenge-7")?);
+/// assert!(!verify_projection_proof(projection, proof, b"login-challenge-8")?);
+/// # Ok(())
+/// # }
+/// ```
+pub struct ProvenProjection {
+    projection: Projection,
+    projection_bytes: Vec<u8>,
+    proof_bytes: Vec<u8>,
+}
+
+impl ProvenProjection {
+    /// The typed projection, for its public accessors.
+    pub fn projection(&self) -> &Projection {
+        &self.projection
+    }
+
+    /// The projection as `aethel-plp-1` wire bytes, encoded by the component.
+    ///
+    /// This is the form [`verify_projection_proof`] takes. It is not the same
+    /// layout as [`Projection::to_bytes`].
+    pub fn projection_bytes(&self) -> &[u8] {
+        &self.projection_bytes
+    }
+
+    /// The ownership proof as `aethel-plp-1` wire bytes, encoded by the
+    /// component. Valid only for [`ProvenProjection::projection_bytes`] from
+    /// this same value.
+    pub fn proof_bytes(&self) -> &[u8] {
+        &self.proof_bytes
+    }
+}
+
+impl core::fmt::Debug for ProvenProjection {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("ProvenProjection")
+            .field("projection", &self.projection)
+            .field("proof_bytes", &self.proof_bytes.len())
             .finish()
     }
 }
@@ -764,6 +845,58 @@ impl Identity {
             .call_project_at_context(&mut self.store, self.handle, context, randomness)??;
         Projection::from_component(projection)
     }
+
+    /// Project this identity into `context` and prove ownership of that
+    /// projection, with fresh OS-supplied randomness.
+    ///
+    /// One randomness value is drawn, used for both the projection and the
+    /// proof, and wiped. The component requires them to be the same value: the
+    /// proof is computed against the projection's matrix, which the salt
+    /// derived from that randomness selects. Returning both from one call is
+    /// what keeps them paired. See [`ProvenProjection`] for what the proof does
+    /// and does not establish, and for the 32-byte context limit.
+    ///
+    /// The identity's secret stays inside the component; only the projection and
+    /// the proof come out.
+    pub fn project_and_prove_at(&mut self, context: &[u8]) -> Result<ProvenProjection, Error> {
+        let mut randomness = [0u8; MIN_PROJECTION_RANDOMNESS_BYTES];
+        getrandom::getrandom(&mut randomness).map_err(Error::Entropy)?;
+        let proven = self.project_and_prove_at_with_randomness(context, &randomness);
+        randomness.zeroize();
+        proven
+    }
+
+    /// [`Identity::project_and_prove_at`] with caller-provided randomness.
+    ///
+    /// The same rules as [`Identity::project_at_with_randomness`] apply: at
+    /// least [`MIN_PROJECTION_RANDOMNESS_BYTES`] bytes of fresh, secret entropy
+    /// per projection, never derived from the context. Reusing randomness at one
+    /// context reproduces the same projection and reinstates the shared matrix
+    /// the salt exists to prevent. Prefer the method that samples it for you.
+    pub fn project_and_prove_at_with_randomness(
+        &mut self,
+        context: &[u8],
+        randomness: &[u8],
+    ) -> Result<ProvenProjection, Error> {
+        let identity = self.bindings.aethel_core_identity();
+        let resource = identity.master_identity();
+        let projection = resource.call_project_at_context(
+            &mut self.store,
+            self.handle,
+            context,
+            randomness,
+        )??;
+        let projection = Projection::from_component(projection)?;
+        let proof = resource.call_prove(&mut self.store, self.handle, context, randomness)??;
+        let projection_bytes =
+            identity.call_encode_projection(&mut self.store, projection.as_component())?;
+        let proof_bytes = identity.call_encode_proof(&mut self.store, &proof)?;
+        Ok(ProvenProjection {
+            projection,
+            projection_bytes,
+            proof_bytes,
+        })
+    }
 }
 
 /// Minimum sealing key length: 32 bytes. See [`Identity::export_sealed`].
@@ -872,6 +1005,33 @@ pub fn verify(public_key: &[u8], message: &[u8], signature: &[u8]) -> Result<boo
     let verified = bindings
         .aethel_core_identity()
         .call_verify_signature(&mut store, public_key, message, signature)??;
+    Ok(verified)
+}
+
+/// Verify an ownership proof against a projection, for a context.
+///
+/// Takes `aethel-plp-1` wire bytes, as returned by
+/// [`ProvenProjection::projection_bytes`] and [`ProvenProjection::proof_bytes`],
+/// plus the context the verifier expects. Returns what the component says:
+/// `Ok(true)` for a proof that verifies for this projection and context,
+/// `Ok(false)` for a well-formed pair that does not verify or was made for a
+/// different context, and `Err` only when the bytes cannot be decoded at all.
+/// This crate compares nothing itself. As with [`verify`], `.is_ok()` is not
+/// the answer; the `bool` is.
+///
+/// The context is the verifier's own, not something read from the projection:
+/// a verifier that takes the context from the sender checks nothing. See
+/// [`ProvenProjection`] for what a `true` means and for the 32-byte context
+/// limit (hash long contexts first).
+pub fn verify_projection_proof(
+    projection: &[u8],
+    proof: &[u8],
+    context: &[u8],
+) -> Result<bool, Error> {
+    let (mut store, bindings) = component::load()?;
+    let verified = bindings
+        .aethel_core_identity()
+        .call_plp_verify_bytes(&mut store, projection, proof, context)??;
     Ok(verified)
 }
 

@@ -47,10 +47,9 @@ calls at one context. Reproducibility is valid only when identity, context, and 
 randomness are all the same. This is the part of the SDK that makes it more than another signing
 library, and it should read as roughly one line of caller code.
 
-Shipped as `Identity::project_at()` and `Identity::project_at_with_randomness()`. Standalone
-PLP proof and verification (`prove`, `plp-verify`) are callable through the component but are
-not wrapped on this surface yet, so a projection is not yet something a caller can prove
-ownership of.
+Shipped as `Identity::project_at()` and `Identity::project_at_with_randomness()`. The PLP
+ownership proof is shipped from 0.9.3 as `Identity::project_and_prove_at()` and
+`verify_projection_proof()`, which return and take `aethel-plp-1` bytes.
 
 ## SAAP selective disclosure (shipped)
 

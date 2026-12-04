@@ -110,6 +110,9 @@
 //! - [`Identity::sign_typed`] and [`verify_typed`], typed signatures and
 //!   verification using `pqc-sig` transport representations
 //! - [`Identity::project_at`], fresh, context-bound PLP projections
+//! - [`Identity::project_and_prove_at`], a projection plus a zero-knowledge proof
+//!   of ownership as `aethel-plp-1` bytes, and [`verify_projection_proof`] to
+//!   check one from bytes alone (see [`ProvenProjection`] for what it proves)
 //!
 //! With the `experimental-credentials` feature, `Identity::issue_credential`,
 //! `Identity::present` and `verify_presentation` are compiled in as well. They
@@ -118,9 +121,11 @@
 //!
 //! # What is not on this surface
 //!
-//! Callable through the component but not wrapped here: standalone PLP proof
-//! (`prove`, `plp-verify`).
-//! `ROADMAP.md` has the sequence.
+//! The typed-record forms of PLP proof and verification (`plp-prove-identity`,
+//! `plp-verify`) are callable through the component but not wrapped here. The
+//! ownership proof is available as bytes instead: [`Identity::project_and_prove_at`]
+//! makes a projection and its proof together, and [`verify_projection_proof`]
+//! checks them. `ROADMAP.md` has the sequence.
 //!
 //! # What is not built anywhere
 //!
@@ -193,8 +198,9 @@ pub use disclosure::{
 
 #[cfg(not(target_arch = "wasm32"))]
 pub use identity::{
-    public_key_from_multibase, verify, verify_typed, verify_typed_with_purpose,
-    verify_with_purpose, Identity, Projection, RecoveryShare, RecoveryShareSet,
+    public_key_from_multibase, verify, verify_projection_proof, verify_typed,
+    verify_typed_with_purpose, verify_with_purpose, Identity, Projection, ProvenProjection,
+    RecoveryShare, RecoveryShareSet,
 };
 
 #[cfg(not(target_arch = "wasm32"))]

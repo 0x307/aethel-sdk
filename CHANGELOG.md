@@ -7,6 +7,39 @@ adheres to the breaking-change and deprecation rules in
 [`STABILITY.md`](./STABILITY.md) rather than strict SemVer prior to `1.0.0` — see that
 document for what counts as breaking inside `0.x`.
 
+## [0.9.3] - Unreleased
+
+A minor addition on the 0.9 line. Additive only: no existing item changes, and the embedded
+component is unchanged (still aethel-core 0.7.6). Upgrade from 0.9.2.
+
+### Added
+
+- **PLP ownership proof.** `Identity::project_and_prove_at(context)` returns a
+  `ProvenProjection`: a projection and a zero-knowledge proof of ownership for it, both as
+  `aethel-plp-1` wire bytes (`projection_bytes()`, `proof_bytes()`). Both come from one value
+  of OS randomness, which is wiped after use, and they are held together because the component
+  ties a proof to the projection's salt: it does not verify for another identity's projection
+  or for a fresh projection of the same identity. `project_and_prove_at_with_randomness` takes
+  caller randomness, under the same rules as `project_at_with_randomness`.
+- **`verify_projection_proof(projection, proof, context)`**, and the same method on `Verifier`.
+  It passes the bytes to the component's `plp-verify-bytes` and returns its answer: `Ok(true)`,
+  `Ok(false)` for a well-formed pair that does not verify or was made for a different context,
+  and `Err` only for undecodable bytes. The SDK compares nothing itself.
+
+### Documentation
+
+- The README, the crate docs and `ROADMAP.md` no longer list the PLP proof as unwrapped. They
+  say what the proof does and does not establish, and carry the 32-byte context limit
+  (aethel-core 0.7.x pads or truncates contexts: hash long ones first). PLP proving has not
+  been timing-tested.
+
+### Security
+
+- **The `wasmtime` floor in `Cargo.toml` moves from 48.0.8 to 48.0.9** (the lock file resolves
+  48.0.10). 48.0.8 is affected by RUSTSEC-2026-0566 and 0567, which `cargo deny` reports;
+  48.0.9 fixes both on the 48 line. `wasmtime` is a normal dependency, so consumers get the new
+  floor too.
+
 ## [0.9.2] - 2026-11-16
 
 A security patch on the 0.9 line. No public API changes. Upgrade from 0.9.1.

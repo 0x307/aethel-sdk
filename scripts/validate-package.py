@@ -80,6 +80,7 @@ EXPECTED_PATHS = frozenset(
     tests/persistence.rs
     tests/purpose.rs
     tests/projection.rs
+    tests/projection_proof.rs
     tests/readme_pin.rs
     tests/verifier.rs
     """.split()
