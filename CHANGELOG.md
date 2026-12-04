@@ -7,7 +7,7 @@ adheres to the breaking-change and deprecation rules in
 [`STABILITY.md`](./STABILITY.md) rather than strict SemVer prior to `1.0.0` — see that
 document for what counts as breaking inside `0.x`.
 
-## [0.9.3] - Unreleased
+## [0.9.3] - 2026-12-04
 
 A minor addition on the 0.9 line. Additive only: no existing item changes, and the embedded
 component is unchanged (still aethel-core 0.7.6). Upgrade from 0.9.2.
