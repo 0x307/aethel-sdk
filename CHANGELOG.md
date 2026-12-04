@@ -33,6 +33,13 @@ component is unchanged (still aethel-core 0.7.6). Upgrade from 0.9.2.
   (aethel-core 0.7.x pads or truncates contexts: hash long ones first). PLP proving has not
   been timing-tested.
 
+### Security
+
+- **The `wasmtime` floor in `Cargo.toml` moves from 48.0.8 to 48.0.9** (the lock file resolves
+  48.0.10). 48.0.8 is affected by RUSTSEC-2026-0566 and 0567, which `cargo deny` reports;
+  48.0.9 fixes both on the 48 line. `wasmtime` is a normal dependency, so consumers get the new
+  floor too.
+
 ## [0.9.2] - 2026-11-16
 
 A security patch on the 0.9 line. No public API changes. Upgrade from 0.9.1.
