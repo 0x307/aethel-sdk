@@ -61,6 +61,22 @@ try {
   const file = join(dir, "js-made.txt");
   writeFileSync(file, body);
   cargo("verify", file);
+
+  // Control: the same file with one signature byte flipped must fail in Rust.
+  const bad = body.replace(/^signature=(..)/m, (_, b) => "signature=" + (parseInt(b, 16) ^ 1).toString(16).padStart(2, "0"));
+  if (bad === body) throw new Error("control file was not altered");
+  const badFile = join(dir, "js-made-tampered.txt");
+  writeFileSync(badFile, bad);
+  const status = spawnSync(
+    "cargo",
+    ["run", "--quiet", "--manifest-path", manifest, "--", "verify", badFile],
+    { stdio: "ignore", cwd: pkg },
+  ).status;
+  if (status === 0) {
+    console.error("interop: Rust accepted a tampered JS signature, the check is not discriminating");
+    process.exit(1);
+  }
+  console.log("control ok: Rust rejects a JS signature with one byte flipped");
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }
