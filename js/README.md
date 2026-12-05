@@ -30,7 +30,7 @@ import { Identity, Purpose, verifyWithPurpose, verifyProjectionProof } from "@0x
 
 // The secret key is derived and kept inside the component. Only the public key comes out.
 const identity = Identity.generate();
-console.log(identity.publicKeyMultibase());
+console.log(identity.publicKeyMultibase().slice(0, 16) + "...");
 
 // Sign under a registered purpose. The signature will not verify under any other.
 const login = Purpose.fromName("AUTH_LOGIN_V1");
