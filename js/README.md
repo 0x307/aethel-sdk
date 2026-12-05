@@ -20,7 +20,7 @@ operation calls the component.
 npm install @0x307/aethel-sdk
 ```
 
-Node 18 or newer (the test suite runs on Node 22). ESM only, with bundled `.d.ts` types. The package makes no
+Node 22 or newer (tested on Node 22). ESM only, with bundled `.d.ts` types. The package makes no
 network requests, has no telemetry and runs no install scripts.
 
 ## Quickstart
