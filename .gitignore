@@ -1,1 +1,10 @@
 /target
+
+# JavaScript SDK (js/): dependencies, build output, and files the build script
+# generates from core/ (bindings, component copy, LICENSE and NOTICE copies).
+/js/node_modules
+/js/dist
+/js/src/generated
+/js/LICENSE
+/js/NOTICE
+/js/*.tgz

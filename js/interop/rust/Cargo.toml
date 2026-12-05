@@ -1,0 +1,14 @@
+# Test-only helper for the JavaScript SDK's cross-language checks. It is a
+# separate package so it is not an example of the published crate: the crate's
+# `include` list does not mention js/, and this directory has its own manifest.
+[package]
+name = "aethel-sdk-js-interop"
+version = "0.0.0"
+edition = "2021"
+publish = false
+rust-version = "1.95"
+
+[workspace]
+
+[dependencies]
+aethel-sdk = { path = "../../.." }

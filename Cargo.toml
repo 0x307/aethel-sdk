@@ -21,27 +21,27 @@ rust-version = "1.95"
 # at install time. core/ must therefore be in the published crate, alongside the
 # hash and the pin that say which aethel-core revision produced it.
 include = [
-    "src/**/*",
-    "build.rs",
-    "tests/**/*",
+    "/src/**/*",
+    "/build.rs",
+    "/tests/**/*",
     # The README tells the reader to run these. Leaving them out of the package
     # meant a crates.io reader was pointed at a `cargo run --example` that could
     # not work from what they installed.
-    "examples/**/*",
-    "core/**/*",
-    "scripts/sync-core.sh",
-    "scripts/check-pqc-sig-features.sh",
+    "/examples/**/*",
+    "/core/**/*",
+    "/scripts/sync-core.sh",
+    "/scripts/check-pqc-sig-features.sh",
     # The comparison check and its allowlist ship too. SECURITY-MODEL.md points
     # at them as the enforcement behind the timing claim, and a claim you cannot
     # inspect from the package you installed is worth less.
-    "scripts/check-comparisons.sh",
-    "scripts/allowed-comparisons.txt",
-    "README.md",
-    "docs/**/*",
-    "CHANGELOG.md",
-    "SECURITY-MODEL.md",
-    "LICENSE",
-    "NOTICE",
+    "/scripts/check-comparisons.sh",
+    "/scripts/allowed-comparisons.txt",
+    "/README.md",
+    "/docs/**/*",
+    "/CHANGELOG.md",
+    "/SECURITY-MODEL.md",
+    "/LICENSE",
+    "/NOTICE",
 ]
 
 [lib]

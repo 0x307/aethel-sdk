@@ -244,7 +244,9 @@ def run_negative_control(project_dir: Path) -> None:
         manifest_path = control_dir / "Cargo.toml"
         manifest = manifest_path.read_text(encoding="utf-8")
         changed, count = re.subn(
-            r'(?m)^\s*"examples/\*\*/\*",\s*(?:#.*)?\n?', "", manifest, count=1
+            # The include entries are anchored to the repository root ("/examples/**/*");
+            # the unanchored form is still matched in case an older manifest is checked.
+            r'(?m)^\s*"/?examples/\*\*/\*",\s*(?:#.*)?\n?', "", manifest, count=1
         )
         if count != 1:
             raise PackageValidationError(

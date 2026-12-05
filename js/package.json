@@ -1,0 +1,54 @@
+{
+  "name": "@0x307/aethel-sdk",
+  "version": "0.1.0",
+  "description": "JavaScript and TypeScript SDK for aethel: post-quantum identity, purpose-bound signing, projections and ownership proofs, over the same pinned aethel:core WebAssembly component as the Rust aethel-sdk.",
+  "keywords": [
+    "post-quantum",
+    "identity",
+    "ml-dsa",
+    "webassembly",
+    "aethel"
+  ],
+  "license": "Apache-2.0",
+  "author": "Ed Johnson",
+  "homepage": "https://0x307.com/crates",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0x307/aethel-sdk.git",
+    "directory": "js"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist/",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node scripts/test.mjs",
+    "test:interop": "node scripts/interop.mjs",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@bytecodealliance/jco": "1.43.0",
+    "@types/node": "18.19.130",
+    "typescript": "7.0.2"
+  }
+}
