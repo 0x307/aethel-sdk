@@ -56,7 +56,7 @@ four minutes is not stuck. Host platforms only: wasmtime needs mmap and cannot c
   each call and returns public context-bound material without exposing the identity's master
   secret.
 - **Ownership proof.** `Identity::project_and_prove_at(context)` returns a projection and a
-  zero-knowledge proof of ownership for it, as `aethel-plp-1` bytes, and
+  zero-knowledge proof of ownership for it, as `aethel-plp-2` bytes, and
   `verify_projection_proof()` checks them from bytes alone. See
   [Proving ownership of a projection](#proving-ownership-of-a-projection).
 - **HTSS recovery.** `Identity::split_for_recovery(sealing_key)` creates authenticated,
@@ -254,9 +254,9 @@ projection belongs to any particular ML-DSA public key, or that the identity is 
 authorised for anything. A proof can be replayed, so a verifier that needs freshness should put
 a fresh challenge into the context it demands.
 
-**Contexts are 32 bytes.** aethel-core 0.7.x pads or truncates a context to 32 bytes (the K6
-limitation in aethel-core's `SECURITY.md`), so two contexts that agree in their first 32 bytes
-are the same context. Hash a long context to 32 bytes, on both sides, before using it.
+**Contexts are compared as a whole.** A context of any length is hashed with its length, so two
+contexts that differ anywhere are different. Projections and proofs from releases on aethel-core
+0.7 (`aethel-plp-1`) do not verify here, and these do not verify there.
 
 This crate compares nothing itself: it passes bytes to the component and returns its answer. The
 timing statement below covers the comparisons the component makes; PLP proving has not been

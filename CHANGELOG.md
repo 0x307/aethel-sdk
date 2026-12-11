@@ -7,6 +7,17 @@ adheres to the breaking-change and deprecation rules in
 [`STABILITY.md`](./STABILITY.md) rather than strict SemVer prior to `1.0.0` — see that
 document for what counts as breaking inside `0.x`.
 
+## [Unreleased]
+
+Moves the embedded component to aethel-core 0.8.0 and the requirement to `pqc-sig` 0.6.
+
+### Changed
+
+- **Breaking:** a context is hashed as a whole. `Projection::tau()` returns that hash, not the
+  padded context.
+- **Breaking:** projections and proofs are `aethel-plp-2`. `aethel-plp-1` bytes from earlier
+  releases are refused.
+
 ## [0.9.3] - Unreleased
 
 A minor addition on the 0.9 line. Additive only: no existing item changes, and the embedded

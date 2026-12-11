@@ -103,7 +103,8 @@ impl Projection {
         &self.inner
     }
 
-    /// The core's padded 32-byte context tag (τ).
+    /// The core's 32-byte context tag (τ): a hash of the whole context, not the
+    /// context itself.
     pub fn tau(&self) -> &[u8] {
         &self.inner.tau
     }
@@ -169,11 +170,10 @@ impl core::fmt::Debug for Projection {
 ///
 /// # Contexts
 ///
-/// aethel-core 0.7.x pads or truncates a context to 32 bytes (the K6 limitation
-/// in aethel-core's `SECURITY.md`). Two contexts that agree in their first 32
-/// bytes are therefore the same context to the component, and a proof made for
-/// one verifies for the other. Hash a long context to 32 bytes before passing
-/// it, on both sides.
+/// A context of any length is hashed as a whole, with its length, so two
+/// contexts that differ anywhere are different contexts. Earlier releases of
+/// this crate (aethel-core 0.7) compared only the first 32 bytes, and their
+/// projections and proofs do not verify here.
 ///
 /// ```
 /// use aethel_sdk::{verify_projection_proof, Identity};
@@ -202,7 +202,7 @@ impl ProvenProjection {
         &self.projection
     }
 
-    /// The projection as `aethel-plp-1` wire bytes, encoded by the component.
+    /// The projection as `aethel-plp-2` wire bytes, encoded by the component.
     ///
     /// This is the form [`verify_projection_proof`] takes. It is not the same
     /// layout as [`Projection::to_bytes`].
@@ -210,7 +210,7 @@ impl ProvenProjection {
         &self.projection_bytes
     }
 
-    /// The ownership proof as `aethel-plp-1` wire bytes, encoded by the
+    /// The ownership proof as `aethel-plp-2` wire bytes, encoded by the
     /// component. Valid only for [`ProvenProjection::projection_bytes`] from
     /// this same value.
     pub fn proof_bytes(&self) -> &[u8] {
@@ -854,7 +854,7 @@ impl Identity {
     /// proof is computed against the projection's matrix, which the salt
     /// derived from that randomness selects. Returning both from one call is
     /// what keeps them paired. See [`ProvenProjection`] for what the proof does
-    /// and does not establish, and for the 32-byte context limit.
+    /// and does not establish, and for how contexts are compared.
     ///
     /// The identity's secret stays inside the component; only the projection and
     /// the proof come out.
@@ -1010,7 +1010,7 @@ pub fn verify(public_key: &[u8], message: &[u8], signature: &[u8]) -> Result<boo
 
 /// Verify an ownership proof against a projection, for a context.
 ///
-/// Takes `aethel-plp-1` wire bytes, as returned by
+/// Takes `aethel-plp-2` wire bytes, as returned by
 /// [`ProvenProjection::projection_bytes`] and [`ProvenProjection::proof_bytes`],
 /// plus the context the verifier expects. Returns what the component says:
 /// `Ok(true)` for a proof that verifies for this projection and context,
@@ -1021,8 +1021,7 @@ pub fn verify(public_key: &[u8], message: &[u8], signature: &[u8]) -> Result<boo
 ///
 /// The context is the verifier's own, not something read from the projection:
 /// a verifier that takes the context from the sender checks nothing. See
-/// [`ProvenProjection`] for what a `true` means and for the 32-byte context
-/// limit (hash long contexts first).
+/// [`ProvenProjection`] for what a `true` means and how contexts are compared.
 pub fn verify_projection_proof(
     projection: &[u8],
     proof: &[u8],

@@ -67,7 +67,7 @@ export class Verifier {
 
   /**
    * Verify an ownership proof against a projection, for a context. Takes the
-   * `aethel-plp-1` wire bytes `ProvenProjection` produces.
+   * `aethel-plp-2` wire bytes `ProvenProjection` produces.
    */
   verifyProjectionProof(projection: Uint8Array, proof: Uint8Array, context: BytesLike): boolean {
     const p = requireBytes(projection, "projection");

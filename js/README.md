@@ -40,7 +40,7 @@ console.log(verifyWithPurpose(identity.publicKey(), Purpose.fromName("AUTH_ENROL
 
 // Project at a context and prove ownership. One call, one randomness value for both.
 const proven = identity.projectAndProveAt("login-challenge-7");
-const projection = proven.projectionBytes(); // aethel-plp-1 wire bytes
+const projection = proven.projectionBytes(); // aethel-plp-2 wire bytes
 const proof = proven.proofBytes();
 console.log(verifyProjectionProof(projection, proof, "login-challenge-7")); // true
 console.log(verifyProjectionProof(projection, proof, "login-challenge-8")); // false
@@ -70,7 +70,7 @@ Verify functions return `false` for a well-formed signature or proof that does
 not verify, and throw `AethelError` (with a `code`) only when the input cannot be
 processed, as in Rust. `Identity.dispose()` drops an identity and stops the
 component instance that holds its secret. Byte encodings (signatures, the
-`aethel-plp-1` projection and proof, the Multikey string, sealed blobs) are
+`aethel-plp-2` projection and proof, the Multikey string, sealed blobs) are
 produced by the component or match the Rust SDK exactly; the tests check values
 crossing in both directions.
 

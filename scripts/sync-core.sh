@@ -60,6 +60,14 @@ git clone -q "$CORE_REPO" aethel-core
 cd aethel-core
 git checkout -q "$CORE_REV"
 
+# A revision may name pqc-sig by path as well as by version (0.8.0 does), and
+# aethel-core's own CI then builds with that neighbour checked out. Do the same,
+# at the same relative path, or the artifact differs from the one CI checked.
+if grep -q 'path = "../pqc-sig"' Cargo.toml; then
+  sig="$(sed -n -E 's/^pqc-sig = \{ version = "([^"]+)".*/\1/p' Cargo.toml)"
+  git clone -q --depth 1 --branch "v$sig" https://github.com/0x307/pqc-sig ../pqc-sig
+fi
+
 # Fail before the slow build if the pinned revision predates the checker.
 checker=scripts/check-component-exports.py
 if [ ! -f "$checker" ]; then

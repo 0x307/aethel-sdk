@@ -19,7 +19,7 @@ test("the typed projection matches the one the proof was made for", () => {
   const projection = prove(ENTROPY_A).projection();
   assert.equal(projection.publicB().length, 1024);
   assert.equal(projection.salt().length, 32);
-  assert.equal(new TextDecoder().decode(projection.tau().slice(0, CONTEXT.length)), CONTEXT);
+  assert.equal(projection.tau().length, 32);
   assert.equal(projection.toBytes().length, 64 + 1024 * 4);
 });
 

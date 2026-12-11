@@ -49,7 +49,7 @@ library, and it should read as roughly one line of caller code.
 
 Shipped as `Identity::project_at()` and `Identity::project_at_with_randomness()`. The PLP
 ownership proof is shipped from 0.9.3 as `Identity::project_and_prove_at()` and
-`verify_projection_proof()`, which return and take `aethel-plp-1` bytes.
+`verify_projection_proof()`, which return and take `aethel-plp-2` bytes.
 
 ## SAAP selective disclosure (shipped)
 
