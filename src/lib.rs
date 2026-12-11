@@ -111,7 +111,7 @@
 //!   verification using `pqc-sig` transport representations
 //! - [`Identity::project_at`], fresh, context-bound PLP projections
 //! - [`Identity::project_and_prove_at`], a projection plus a zero-knowledge proof
-//!   of ownership as `aethel-plp-1` bytes, and [`verify_projection_proof`] to
+//!   of ownership as `aethel-plp-2` bytes, and [`verify_projection_proof`] to
 //!   check one from bytes alone (see [`ProvenProjection`] for what it proves)
 //!
 //! With the `experimental-credentials` feature, `Identity::issue_credential`,

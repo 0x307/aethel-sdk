@@ -60,6 +60,16 @@ jobs:
             fi
           done
 
+      # Same step as scripts/sync-core.sh: a revision that names pqc-sig by path
+      # needs it checked out beside core, as core's own CI does.
+      - name: Check out pqc-sig beside it, when the revision names it by path
+        working-directory: /home/runner/work/aethel-core/aethel-core
+        run: |
+          if grep -q 'path = "../pqc-sig"' Cargo.toml; then
+            sig="$(sed -n -E 's/^pqc-sig = \{ version = "([^"]+)".*/\1/p' Cargo.toml)"
+            git clone -q --depth 1 --branch "v$sig" https://github.com/0x307/pqc-sig ../pqc-sig
+          fi
+
       # This repo does not define the export check, it consumes one from the
       # pinned revision. That makes the checker's own test part of what is being
       # pinned, and running it here is what stops this job from trusting a

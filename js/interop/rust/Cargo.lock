@@ -619,9 +619,9 @@ dependencies = [
 
 [[package]]
 name = "pqc-sig"
-version = "0.5.2"
+version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5666d960342051e9d521d044c92e6f7a427b1ae9123f320bc949b144643d46e0"
+checksum = "9f8e1f97ff15cdf647a282e0b545f53de408ff09b6d3039869b7daaa6333ddeb"
 dependencies = [
  "base64ct",
  "bs58",

@@ -49,7 +49,7 @@ export class Projection {
     this.#inner = inner;
   }
 
-  /** The core's padded 32-byte context tag. */
+  /** The core's 32-byte context tag: a hash of the whole context. */
   tau(): Uint8Array {
     return this.#inner.tau.slice();
   }
@@ -96,9 +96,8 @@ export class Projection {
  * A verifying proof says the prover knew the PLP secret behind the projection.
  * It does not say who the prover is, does not bind the projection to an ML-DSA
  * public key, and carries no freshness: put a fresh challenge into the context
- * if "now" matters. Contexts longer than 32 bytes are truncated by the
- * component (aethel-core's K6 limitation), so hash a long context first, on
- * both sides.
+ * if "now" matters. A context of any length is hashed as a whole, so contexts
+ * that differ anywhere are different.
  */
 export class ProvenProjection {
   readonly #projection: Projection;
@@ -117,12 +116,12 @@ export class ProvenProjection {
     return this.#projection;
   }
 
-  /** The projection as `aethel-plp-1` wire bytes, encoded by the component. */
+  /** The projection as `aethel-plp-2` wire bytes, encoded by the component. */
   projectionBytes(): Uint8Array {
     return this.#projectionBytes.slice();
   }
 
-  /** The ownership proof as `aethel-plp-1` wire bytes. Valid only with `projectionBytes()`. */
+  /** The ownership proof as `aethel-plp-2` wire bytes. Valid only with `projectionBytes()`. */
   proofBytes(): Uint8Array {
     return this.#proofBytes.slice();
   }

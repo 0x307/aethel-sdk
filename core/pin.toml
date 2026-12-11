@@ -5,7 +5,7 @@
 
 [core]
 repository = "https://github.com/0x307/aethel-core"
-rev = "2a09d1edbcb9cc615b1ade2432a32df6c1b19c5a"
+rev = "818bb7372ffb8f01e390f10be0554d565b9b552f"
 
 # The canonical build platform.
 #

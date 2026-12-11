@@ -44,7 +44,10 @@ fn a_proof_verifies_for_its_projection_and_context() {
 fn the_typed_projection_matches_the_one_the_proof_was_made_for() {
     let proven = prove(ENTROPY_A, CONTEXT);
     assert_eq!(proven.projection().public_b().len(), 1024);
-    assert_eq!(&proven.projection().tau()[..CONTEXT.len()], CONTEXT);
+    assert_eq!(
+        proven.projection().tau(),
+        aethel_core::plp::derive_context_tag(CONTEXT)
+    );
 }
 
 #[test]
@@ -55,27 +58,25 @@ fn a_proof_fails_for_a_different_context() {
         "control: verifies for its own context"
     );
 
-    // Differs inside the first 32 bytes, so the padded contexts differ.
     assert!(!check(&proven, b"login-challenge-8"));
     assert!(!check(&proven, b""));
     assert!(!check(&proven, b"x"));
 }
 
 #[test]
-fn contexts_agreeing_in_the_first_32_bytes_are_the_same_context() {
-    // Records aethel-core 0.7.x's K6 limitation as the component answers it,
-    // which is why the docs tell callers to hash long contexts. If core fixes
-    // this, this test is the one that should change.
+fn contexts_that_differ_only_after_byte_32_are_different() {
+    // aethel-core 0.7 compared the first 32 bytes only. 0.8 hashes the whole
+    // context, and the component this crate embeds has to do the same.
     let long_a = [b'a'; 40];
     let mut long_b = long_a;
     long_b[39] = b'b';
 
     let proven = prove(ENTROPY_A, &long_a);
-    assert!(check(&proven, &long_a));
     assert!(
-        check(&proven, &long_b),
-        "contexts that differ only after byte 32 were told apart: the K6 note in the docs is stale"
+        check(&proven, &long_a),
+        "control: verifies for its own context"
     );
+    assert!(!check(&proven, &long_b));
 }
 
 #[test]
