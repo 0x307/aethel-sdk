@@ -1,6 +1,6 @@
 {
   "name": "@0x307/aethel-sdk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "JavaScript and TypeScript SDK for aethel: post-quantum identity, purpose-bound signing, projections and ownership proofs, over the same pinned aethel:core WebAssembly component as the Rust aethel-sdk.",
   "keywords": [
     "post-quantum",

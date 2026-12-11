@@ -9,6 +9,8 @@ document for what counts as breaking inside `0.x`.
 
 ## [Unreleased]
 
+## [0.10.0] - Unreleased
+
 Moves the embedded component to aethel-core 0.8.0 and the requirement to `pqc-sig` 0.6.
 
 ### Changed
@@ -18,7 +20,16 @@ Moves the embedded component to aethel-core 0.8.0 and the requirement to `pqc-si
 - **Breaking:** projections and proofs are `aethel-plp-2`. `aethel-plp-1` bytes from earlier
   releases are refused.
 
-## [0.9.3] - Unreleased
+### Migration
+
+- **`Projection::tau()`:** the method is still `tau() -> &[u8]`, but the slice is now the
+  component's 32-byte hash of the whole context, not the padded context bytes from earlier
+  releases. Callers that compared `tau()` to a padded context must compare against that hash
+  instead.
+- **Stored projections and proofs:** recreate any stored `aethel-plp-1` projection or proof
+  bytes with this release; the component refuses `aethel-plp-1`.
+
+## [0.9.3] - 2026-12-04
 
 A minor addition on the 0.9 line. Additive only: no existing item changes, and the embedded
 component is unchanged (still aethel-core 0.7.6). Upgrade from 0.9.2.

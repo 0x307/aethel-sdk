@@ -11,7 +11,7 @@ operation calls the component.
 
 - Component SHA-256: `7be435d9565d4ea1be06246ecf962f63b2aa122aed1a254fe715d2acc30392a4`
   (the file in this repository's `core/`, which the Rust SDK embeds)
-- Version 0.1.0 tracks aethel-sdk 0.9.3 (aethel-core revision in `core/pin.toml`).
+- Version 0.2.0 tracks aethel-sdk 0.10.0 (aethel-core revision in `core/pin.toml`).
 - Apache-2.0.
 
 ## Install
