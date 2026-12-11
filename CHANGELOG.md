@@ -9,7 +9,7 @@ document for what counts as breaking inside `0.x`.
 
 ## [Unreleased]
 
-## [0.10.0] - Unreleased
+## [0.10.0] - 2026-12-11
 
 Moves the embedded component to aethel-core 0.8.0 and the requirement to `pqc-sig` 0.6.
 
