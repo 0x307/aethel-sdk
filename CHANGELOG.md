@@ -12,6 +12,7 @@ document for what counts as breaking inside `0.x`.
 ## [0.10.1] - 2026-12-18
 
 - Documentation and metadata refresh: README banner and links (0x307.com/crates). No API or code change. The embedded aethel-core component and `core/component.sha256` are unchanged.
+- Security: the wasmtime requirement is raised from 48.0.9 to 48.0.12, so no build resolves a version affected by RUSTSEC-2026-0691, -0692 or -0693. Patch-level update, no API change. The SDK runs only its own embedded component, on Cranelift rather than Winch.
 
 ## [0.10.0] - 2026-12-11
 
